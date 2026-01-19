@@ -1,10 +1,8 @@
 FROM tensorflow/serving:latest
 
-COPY ./models /models
+COPY ./notebooks/models /models
+COPY ./models.config /models.config
 
-# Expose the default TensorFlow Serving port
 EXPOSE 8501
 
-# Start TensorFlow Serving with the specified model
-CMD ["tensorflow_model_server", "--rest_api_port=8501", "--model_name=digit_classifier",  \
-           "--model_base_path=/models/digit_classifier"]
+CMD ["tensorflow_model_server", "--rest_api_port=8501", "--model_config_file=/models.config"]
