@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel">
+    <div>
+        <p class="eyebrow">Secure Access</p>
+        <h2>Log in to predict vegetables</h2>
+        <p class="lede">Log in with your username and password to start predicting.</p>
+        {% if error %}
+            <div class="flash flash-danger">{{ error }}</div>
+        {% endif %}
+        <form class="form-grid narrow" action="{{ url_for('login') }}" method="post">
+            <label>
+                <span>Username</span>
+                <input type="text" name="username" placeholder="admin" required>
+            </label>
+            <label>
+                <span>Password</span>
+                <input type="password" name="password" placeholder="********" required>
+            </label>
+            <button type="submit" class="btn primary">Login</button>
+        </form>
+        <p class="mini auth-link">No account yet? <a href="{{ url_for('signup') }}">Create one</a>.</p>
+    </div>
+</section>
+{% endblock %}

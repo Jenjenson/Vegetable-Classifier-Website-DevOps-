@@ -1,0 +1,21 @@
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">VV</div>
+        <div>
+            <div class="brand-name">Veggie Vision</div>
+            <div class="brand-sub">Predict • Compare • Learn</div>
+        </div>
+    </div>
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        {% if logged_in_user %}
+            <a href="{{ url_for('predict') }}">Predict</a>
+            <a href="{{ url_for('history') }}">History</a>
+            <span class="user-chip">Hi, {{ logged_in_user }}</span>
+            <a class="ghost" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('signup') }}">Sign Up</a>
+            <a class="primary" href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </nav>
+</header>

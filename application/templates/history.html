@@ -1,0 +1,130 @@
+{% extends "layout.html" %}
+{% macro sort_icon(col, sort_by, direction) -%}
+    {% if sort_by == col %}
+        <span class="sort-icon active {{ direction }}" aria-hidden="true">
+            {{ '^' if direction == 'asc' else 'v' }}
+        </span>
+        <span class="sr-only">
+            {{ 'Sorted ascending' if direction == 'asc' else 'Sorted descending' }}
+        </span>
+    {% else %}
+        <span class="sort-icon" aria-hidden="true">&lt;&gt;</span>
+        <span class="sr-only">Click to sort</span>
+    {% endif %}
+{%- endmacro %}
+{% block content %}
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <p class="eyebrow">Prediction History</p>
+            <h2>Search, filter, and review runs</h2>
+            <p class="lede">Every prediction is stored with model, confidence, and optional expected label.</p>
+        </div>
+        <a class="btn primary" href="{{ url_for('predict') }}">New prediction</a>
+    </div>
+
+    <form id="history-form" class="form-grid" method="get">
+        <label class="field">
+            <span>Search</span>
+            <input type="text" name="q" value="{{ q }}" placeholder="image or label">
+        </label>
+        <label class="field">
+            <span>Model</span>
+            <select name="model">
+                <option value="">All</option>
+                {% for m in models %}
+                <option value="{{ m }}" {% if m == model_filter %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="field">
+            <span>Correct</span>
+            <select name="correct">
+                <option value="">All</option>
+                <option value="1" {% if correct_filter == '1' %}selected{% endif %}>Yes</option>
+                <option value="0" {% if correct_filter == '0' %}selected{% endif %}>No</option>
+            </select>
+        </label>
+        <div class="actions below-form">
+            <button type="submit" class="btn primary">Apply Filters</button>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    {% set when_dir = 'asc' if sort_by == 'created_at' and direction == 'desc' else 'desc' %}
+                    {% set image_dir = 'asc' if sort_by == 'image_name' and direction == 'desc' else 'desc' %}
+                    {% set model_dir = 'asc' if sort_by == 'model_name' and direction == 'desc' else 'desc' %}
+                    {% set pred_dir = 'asc' if sort_by == 'predicted_label' and direction == 'desc' else 'desc' %}
+                    {% set conf_dir = 'asc' if sort_by == 'confidence' and direction == 'desc' else 'desc' %}
+                    {% set expected_dir = 'asc' if sort_by == 'expected_label' and direction == 'desc' else 'desc' %}
+                    {% set correct_dir = 'asc' if sort_by == 'correct' and direction == 'desc' else 'desc' %}
+                    <th>
+                        <a class="sort-link {{ 'active' if sort_by == 'created_at' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='created_at', direction=when_dir) }}">
+                            Time (UTC)
+                            {{ sort_icon('created_at', sort_by, direction) }}
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link {{ 'active' if sort_by == 'image_name' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='image_name', direction=image_dir) }}">
+                            Image
+                            {{ sort_icon('image_name', sort_by, direction) }}
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link {{ 'active' if sort_by == 'model_name' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='model_name', direction=model_dir) }}">
+                            Model
+                            {{ sort_icon('model_name', sort_by, direction) }}
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link {{ 'active' if sort_by == 'predicted_label' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='predicted_label', direction=pred_dir) }}">
+                            Predicted
+                            {{ sort_icon('predicted_label', sort_by, direction) }}
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link {{ 'active' if sort_by == 'confidence' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='confidence', direction=conf_dir) }}">
+                            Confidence
+                            {{ sort_icon('confidence', sort_by, direction) }}
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link {{ 'active' if sort_by == 'expected_label' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='expected_label', direction=expected_dir) }}">
+                            Expected
+                            {{ sort_icon('expected_label', sort_by, direction) }}
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link {{ 'active' if sort_by == 'correct' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='correct', direction=correct_dir) }}">
+                            Correct
+                            {{ sort_icon('correct', sort_by, direction) }}
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.created_at }}</td>
+                    <td>{{ row.image_name }}</td>
+                    <td>{{ row.model_name }}</td>
+                    <td>{{ row.predicted_label }}</td>
+                    <td>{{ "%.4f"|format(row.confidence) }}</td>
+                    <td>{{ row.expected_label or "-" }}</td>
+                    <td>{{ "Yes" if row.correct == 1 else ("No" if row.correct == 0 else "-") }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if not rows %}
+            <div class="empty">
+                <p>No predictions yet. Run your first prediction to populate this list.</p>
+                <a class="btn primary" href="{{ url_for('predict') }}">Predict now</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
