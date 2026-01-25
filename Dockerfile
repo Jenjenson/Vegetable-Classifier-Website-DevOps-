@@ -7,6 +7,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY application ./application
 
-EXPOSE 5000
+ENV PORT=5000
 
-CMD ["python", "-m", "application"]
+CMD ["gunicorn", "-b", "0.0.0.0:${PORT}", "application:app"]
