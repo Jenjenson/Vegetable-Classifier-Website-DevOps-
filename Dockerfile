@@ -1,8 +1,12 @@
-FROM tensorflow/serving:latest
+FROM python:3.11-slim
 
-COPY ./notebooks/models /models
-COPY ./models.config /models.config
+WORKDIR /app
 
-EXPOSE 8501
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
-CMD ["tensorflow_model_server", "--rest_api_port=8501", "--model_config_file=/models.config"]
+COPY application ./application
+
+EXPOSE 5000
+
+CMD ["python", "-m", "application"]

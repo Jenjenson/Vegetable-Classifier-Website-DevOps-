@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="hero home-hero fade-up">
+    <div>
+        <p class="eyebrow">Vegetable Classification</p>
+        <h1>Compare CNN predictions with confidence.</h1>
+        <p class="lede">Upload a vegetable image, select between two CNN models, and store your prediction history for review.</p>
+        <div class="actions">
+            {% if logged_in_user %}
+                <a class="btn primary" href="{{ url_for('predict') }}">Start Predicting</a>
+                <a class="btn ghost" href="{{ url_for('history') }}">View History</a>
+            {% else %}
+                <a class="btn primary" href="{{ url_for('login') }}">Login to Continue</a>
+            {% endif %}
+        </div>
+        <div class="highlight-cards">
+            <div class="card accent-card">
+                <div class="card-title">Model Serving</div>
+                <p class="card-text">TF Serving hosts VGG-lite (23x23) and VGG-101 (101x101).</p>
+            </div>
+            <div class="card accent-card">
+                <div class="card-title">Prediction History</div>
+                <p class="card-text">Every run is stored with confidence and optional labels.</p>
+            </div>
+            <div class="card accent-card">
+                <div class="card-title">Secure Access</div>
+                <p class="card-text">Login required before prediction.</p>
+            </div>
+            <div class="card accent-card">
+                <div class="card-title">Total Predictions</div>
+                <p class="card-text">{{ total_predictions or 0 }} runs logged in SQLite.</p>
+            </div>
+            <div class="card accent-card">
+                <div class="card-title">Registered Users</div>
+                <p class="card-text">{{ user_count or 0 }} accounts created.</p>
+            </div>
+            <div class="card accent-card">
+                <div class="card-title">Last Prediction</div>
+                <p class="card-text">{{ last_prediction_time }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="hero-pane skyline">
+        <div class="stat">
+            <span class="label">Models</span>
+            <span class="value">VGG-lite + VGG-101</span>
+        </div>
+        <div class="stat">
+            <span class="label">Persistence</span>
+            <span class="value">SQLite</span>
+        </div>
+        <div class="stat">
+            <span class="label">Authentication</span>
+            <span class="value">Session login</span>
+        </div>
+        <div class="gradient-card">
+            <p class="mini">Ready to demo?</p>
+            <p class="big">Predict, store, and review vegetable classes.</p>
+            <a class="btn compact" href="{{ url_for('predict') if logged_in_user else url_for('login') }}">Open App</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

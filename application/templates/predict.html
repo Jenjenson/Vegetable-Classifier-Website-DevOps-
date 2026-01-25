@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <p class="eyebrow">Prediction</p>
+            <h2>Upload a vegetable image</h2>
+            <p class="lede">Choose between VGG-lite (23x23) or VGG-101 (101x101). Predictions are stored in history.</p>
+        </div>
+        {% if logged_in_user %}
+            <div class="pill">Logged in as {{ logged_in_user }}</div>
+        {% endif %}
+    </div>
+
+    <div class="note-strip">
+        <div class="home-icon">TF</div>
+        <div>
+            <div class="note-title">Serving endpoint</div>
+            <div class="note-copy">{{ config.get('TF_BASE_URL', '') }}</div>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="flash flash-danger">{{ error }}</div>
+    {% endif %}
+
+    <form id="predict-form" class="form-grid" action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" data-loading="true" data-loading-text="Predicting...">
+        <label class="field">
+            <span>Image</span>
+            <input type="file" name="image" accept="image/*" required>
+        </label>
+        <label class="field">
+            <span>Model</span>
+            <select name="model_name">
+                {% for m in models %}
+                <option value="{{ m }}">{{ m }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="field">
+            <span>Expected Label (optional)</span>
+            <select name="expected_label">
+                <option value="">-- none --</option>
+                {% for c in class_names %}
+                <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="actions below-form">
+            <div class="submit-banner">Running model - hang tight.</div>
+            <button type="submit" class="btn primary">Predict</button>
+        </div>
+    </form>
+
+    {% if result %}
+        <div class="result-card">
+            <div>
+                <p class="eyebrow">Prediction Result</p>
+                <h3>{{ result.label }}</h3>
+                <p class="mini">Confidence: {{ "%.4f"|format(result.confidence) }}</p>
+                {% if result.expected_label %}
+                    <p class="mini">Expected: {{ result.expected_label }}</p>
+                    <p class="mini">Correct: {{ "Yes" if result.correct else "No" }}</p>
+                {% endif %}
+            </div>
+            {% if result.image_preview %}
+                <img src="{{ result.image_preview }}" alt="uploaded image" style="max-width:200px;border-radius:12px;border:1px solid #1d2744;">
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

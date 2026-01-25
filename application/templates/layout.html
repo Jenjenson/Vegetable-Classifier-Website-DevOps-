@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "Veggie Vision" }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    {% include 'includes/nav.html' %}
+
+    <main class="page fade-in">
+        <section class="content fade-up">
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+
+    {% include 'includes/footer.html' %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.fade-up').forEach((el, idx) => {
+                el.style.setProperty('--delay', `${idx * 80}ms`);
+                el.classList.add('fade-ready');
+            });
+
+            document.querySelectorAll('form[data-loading="true"]').forEach(form => {
+                form.addEventListener('submit', () => {
+                    const btn = form.querySelector('button[type="submit"], .btn[type="submit"], input[type="submit"]') || form.querySelector('.btn');
+                    if (btn) {
+                        btn.dataset.originalText = btn.textContent;
+                        btn.textContent = form.dataset.loadingText || 'Submitting...';
+                        btn.classList.add('is-loading');
+                        btn.disabled = true;
+                    }
+                    const banner = form.querySelector('.submit-banner');
+                    if (banner) {
+                        banner.classList.add('show');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<mxGraphModel dx="1389" dy="831" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" background="none" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="p-page" parent="1" style="whiteSpace=wrap;html=1;rounded=0;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=none;fontFamily=Verdana;fontSize=12;" vertex="1">
+      <mxGeometry height="810" width="1060" x="20" y="20" as="geometry" />
+    </mxCell>
+    <mxCell id="p-navbar" parent="1" style="whiteSpace=wrap;html=1;rounded=0;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#F5F5F5;fontFamily=Verdana;fontSize=12;" vertex="1">
+      <mxGeometry height="70" width="1060" x="20" y="20" as="geometry" />
+    </mxCell>
+    <mxCell id="p-icon" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#E8E8E8;fontFamily=Verdana;fontSize=12;align=center;verticalAlign=middle;" value="VV" vertex="1">
+      <mxGeometry height="26" width="26" x="40" y="34" as="geometry" />
+    </mxCell>
+    <mxCell id="p-logo" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontFamily=Verdana;fontStyle=1" value="Veggie Vision" vertex="1">
+      <mxGeometry height="30" width="260" x="70" y="36" as="geometry" />
+    </mxCell>
+    <mxCell id="p-sub" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fontFamily=Verdana" value="Predict  •  Compare  •  Learn" vertex="1">
+      <mxGeometry height="20" width="260" x="70" y="62" as="geometry" />
+    </mxCell>
+    <mxCell id="p-nav-home" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=14;fontFamily=Verdana" value="Home" vertex="1">
+      <mxGeometry height="25" width="70" x="630" y="43" as="geometry" />
+    </mxCell>
+    <mxCell id="p-nav-predict" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=14;fontFamily=Verdana;fontStyle=1" value="Predict" vertex="1">
+      <mxGeometry height="25" width="80" x="710" y="43" as="geometry" />
+    </mxCell>
+    <mxCell id="p-nav-history" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=14;fontFamily=Verdana" value="History" vertex="1">
+      <mxGeometry height="25" width="80" x="790" y="41" as="geometry" />
+    </mxCell>
+    <mxCell id="p-userpill" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=12;align=center;verticalAlign=middle;" value="Hi, User" vertex="1">
+      <mxGeometry height="34" width="90" x="880" y="38.5" as="geometry" />
+    </mxCell>
+    <mxCell id="p-logout" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=12;align=center;verticalAlign=middle;" value="Logout" vertex="1">
+      <mxGeometry height="34" width="70" x="990" y="38" as="geometry" />
+    </mxCell>
+    <mxCell id="p-content" parent="1" style="whiteSpace=wrap;html=1;rounded=0;shadow=0;strokeColor=#CCCCCC;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=12;" vertex="1">
+      <mxGeometry height="690" width="1020" x="40" y="110" as="geometry" />
+    </mxCell>
+    <mxCell id="p-card" parent="1" style="whiteSpace=wrap;html=1;rounded=1;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#FAFAFA;fontFamily=Verdana;fontSize=12;" vertex="1">
+      <mxGeometry height="420" width="960" x="80" y="150" as="geometry" />
+    </mxCell>
+    <mxCell id="p-kicker" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontFamily=Verdana;fontStyle=1" value="PREDICTION" vertex="1">
+      <mxGeometry height="20" width="200" x="110" y="170" as="geometry" />
+    </mxCell>
+    <mxCell id="p-title" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontFamily=Verdana;fontStyle=1" value="Upload a vegetable image" vertex="1">
+      <mxGeometry height="35" width="420" x="110" y="195" as="geometry" />
+    </mxCell>
+    <mxCell id="p-desc" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fontFamily=Verdana" value="Choose a model and (optionally) set the expected label. Predictions are saved to history." vertex="1">
+      <mxGeometry height="30" width="520" x="110" y="230" as="geometry" />
+    </mxCell>
+    <mxCell id="p-badge" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;strokeColor=#CCCCCC;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=11;align=center;verticalAlign=middle;" value="Logged in as Roland" vertex="1">
+      <mxGeometry height="30" width="170" x="840" y="175" as="geometry" />
+    </mxCell>
+    <mxCell id="p-endpoint" parent="1" style="whiteSpace=wrap;html=1;rounded=1;shadow=0;strokeColor=#CCCCCC;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=12;align=left;verticalAlign=middle;" value="Serving endpoint&#xa;http://localhost:8501/v1/models" vertex="1">
+      <mxGeometry height="70" width="900" x="110" y="270" as="geometry" />
+    </mxCell>
+    <mxCell id="p-lbl-image" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Verdana;fontStyle=1" value="Image" vertex="1">
+      <mxGeometry height="20" width="120" x="110" y="355" as="geometry" />
+    </mxCell>
+    <mxCell id="p-file" parent="1" style="whiteSpace=wrap;html=1;rounded=1;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=12;align=left;verticalAlign=middle;" value="Choose File  |  No file chosen" vertex="1">
+      <mxGeometry height="40" width="300" x="110" y="380" as="geometry" />
+    </mxCell>
+    <mxCell id="p-lbl-model" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Verdana;fontStyle=1" value="Model" vertex="1">
+      <mxGeometry height="20" width="120" x="440" y="355" as="geometry" />
+    </mxCell>
+    <mxCell id="p-dd-model" parent="1" style="whiteSpace=wrap;html=1;rounded=1;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=12;align=left;verticalAlign=middle;" value="vgglite  ▼" vertex="1">
+      <mxGeometry height="40" width="220" x="440" y="380" as="geometry" />
+    </mxCell>
+    <mxCell id="p-lbl-exp" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontFamily=Verdana;fontStyle=1" value="Expected Label (optional)" vertex="1">
+      <mxGeometry height="20" width="250" x="690" y="355" as="geometry" />
+    </mxCell>
+    <mxCell id="p-dd-exp" parent="1" style="whiteSpace=wrap;html=1;rounded=1;shadow=0;strokeColor=#000000;strokeWidth=1;fillColor=#FFFFFF;fontFamily=Verdana;fontSize=12;align=left;verticalAlign=middle;" value="-- none --  ▼" vertex="1">
+      <mxGeometry height="40" width="320" x="690" y="380" as="geometry" />
+    </mxCell>
+    <mxCell id="p-btn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;strokeColor=#6c8ebf;strokeWidth=1;fillColor=#dae8fc;fontFamily=Verdana;fontSize=13;align=center;verticalAlign=middle;" value="Predict" vertex="1">
+      <mxGeometry height="42" width="120" x="110" y="435" as="geometry" />
+    </mxCell>
+    <mxCell id="p-footer-left" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontFamily=Verdana" value="Veggie Vision  •  CNN Model Serving" vertex="1">
+      <mxGeometry height="25" width="380" x="60" y="780" as="geometry" />
+    </mxCell>
+    <mxCell id="p-footer-right" parent="1" style="text;html=1;align=right;verticalAlign=middle;fontSize=11;fontFamily=Verdana" value="Built for ST1516 DevOps &amp; Automation for AI" vertex="1">
+      <mxGeometry height="25" width="420" x="620" y="780" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

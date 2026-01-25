@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel">
+    <div>
+        <p class="eyebrow">Create Account</p>
+        <h2>Sign up to predict vegetables</h2>
+        <p class="lede">Create a login to access the Veggie Vision dashboard.</p>
+        {% if error %}
+            <div class="flash flash-danger">{{ error }}</div>
+        {% endif %}
+        <form class="form-grid narrow" action="{{ url_for('signup') }}" method="post">
+            <label>
+                <span>Username</span>
+                <input type="text" name="username" placeholder="yourname" required>
+            </label>
+            <label>
+                <span>Password</span>
+                <input type="password" name="password" placeholder="********" required>
+            </label>
+            <label>
+                <span>Confirm Password</span>
+                <input type="password" name="confirm" placeholder="********" required>
+            </label>
+            <button type="submit" class="btn primary">Create Account</button>
+        </form>
+        <p class="mini auth-link">Already have an account? <a href="{{ url_for('login') }}">Log in</a>.</p>
+    </div>
+</section>
+{% endblock %}

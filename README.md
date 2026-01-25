@@ -1,10 +1,40 @@
 # CA2 DAAA2B02 P2401380 Goh Jenson
 
-Model serving setup for CA2 Part A (two CNN models served with TensorFlow Serving).
+Model serving and web app setup for CA2 (two CNN models served with TensorFlow Serving + Flask web UI).
 
 ## Requirements
 - Docker Desktop
 - Python environment with TensorFlow, NumPy, PIL, requests
+
+## Web App (Flask)
+Run locally:
+```powershell
+$env:TF_BASE_URL="https://ca2-daaa2b02-2401380-gohjenson.onrender.com/v1/models"
+python -m application
+```
+Then open `http://localhost:5000` (landing page) and login (default `admin / admin123`).
+
+Environment variables:
+- `TF_BASE_URL` (model server base URL)
+- `APP_USER`, `APP_PASS` (login)
+- `SECRET_KEY` (session secret)
+
+Folder layout:
+```
+application/
+  __init__.py
+  __main__.py
+  routes.py
+  templates/
+  static/
+tests/
+Dockerfile
+```
+
+Tests:
+```powershell
+pytest -q
+```
 
 ## Export SavedModel (required for TF Serving)
 Run `notebooks/load_model.ipynb` top to bottom. This exports:
