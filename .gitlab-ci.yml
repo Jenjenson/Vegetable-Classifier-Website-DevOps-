@@ -1,0 +1,29 @@
+image: python:3.11
+
+stages:
+  - test
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+pytest:
+  stage: test
+  image: python:3.11
+  script:
+    - pip install -r requirements.txt
+    - python -m pytest --junitxml=junit.xml
+  artifacts:
+    reports:
+      junit: junit.xml
+
+deployment:
+  stage: deploy
+  script:
+    - curl https://api.render.com/deploy/srv-d5n1pi63jp1c73aebtrg?key=828DU_ue88g
+  only:
+    - main
