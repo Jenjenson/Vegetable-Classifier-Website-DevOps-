@@ -217,6 +217,19 @@ def create_app() -> Flask:
             models=list(MODEL_CONFIG.keys()),
         )
 
+    @app.route("/history/delete/<int:row_id>", methods=["POST"])
+    def delete_history(row_id: int):
+        if not is_logged_in():
+            return redirect(url_for("login"))
+
+        row = db.session.get(History, row_id)
+        if not row:
+            return redirect(url_for("history"))
+        db.session.delete(row)
+        db.session.commit()
+
+        return redirect(url_for("history"))
+
     @app.route("/api/predict", methods=["POST"])
     def api_predict():
         model_name = request.form.get("model_name", "vgglite")

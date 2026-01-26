@@ -156,6 +156,7 @@ def test_predict_post_requires_image(client):
 
 
 @pytest.mark.api
+@pytest.mark.filter
 def test_api_history_model_filter(client):
     buf1 = make_png_bytes()
     resp1 = client.post(
@@ -193,6 +194,7 @@ def test_logout_clears_session(client):
 
 @pytest.mark.api
 @pytest.mark.validation
+@pytest.mark.filter
 def test_api_history_correct_filter(client):
     buf_yes = make_png_bytes()
     resp_yes = client.post(
@@ -221,3 +223,60 @@ def test_api_history_correct_filter(client):
     payload_incorrect = resp_incorrect.get_json()
     assert payload_incorrect
     assert all(row["correct"] == 0 for row in payload_incorrect)
+
+
+@pytest.mark.auth
+def test_history_delete_removes_row(client):
+    buf = make_png_bytes()
+    resp = client.post(
+        "/api/predict",
+        data={"model_name": "vgglite", "image": (buf, "delete.png")},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 200
+
+    history = client.get("/api/history").get_json()
+    assert history
+    row_id = history[0]["id"]
+
+    with client.session_transaction() as sess:
+        sess["user"] = "admin"
+    del_resp = client.post(f"/history/delete/{row_id}")
+    assert del_resp.status_code == 302
+
+    history_after = client.get("/api/history").get_json()
+    assert all(row["id"] != row_id for row in history_after)
+
+
+@pytest.mark.api
+@pytest.mark.filter
+def test_api_history_search_filter(client):
+    buf = make_png_bytes()
+    resp = client.post(
+        "/api/predict",
+        data={"model_name": "vgglite", "image": (buf, "searchmatch.png")},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 200
+
+    resp_search = client.get("/api/history?q=searchmatch")
+    assert resp_search.status_code == 200
+    payload = resp_search.get_json()
+    assert payload
+    assert any("searchmatch" in row["image_name"] for row in payload)
+
+
+@pytest.mark.auth
+def test_signup_success_allows_login(client):
+    resp = client.post(
+        "/signup",
+        data={"username": "newuser", "password": "pass123", "confirm": "pass123"},
+    )
+    assert resp.status_code == 302
+
+    login_resp = client.post(
+        "/login",
+        data={"username": "newuser", "password": "pass123"},
+    )
+    assert login_resp.status_code == 302
+    assert "/predict" in login_resp.headers.get("Location", "")
