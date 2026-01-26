@@ -178,3 +178,46 @@ def test_api_history_model_filter(client):
     payload = resp.get_json()
     assert payload
     assert all(row["model_name"] == "vgglite" for row in payload)
+
+
+@pytest.mark.auth
+def test_logout_clears_session(client):
+    with client.session_transaction() as sess:
+        sess["user"] = "admin"
+    resp = client.get("/logout")
+    assert resp.status_code == 302
+    assert "/login" in resp.headers.get("Location", "")
+    with client.session_transaction() as sess:
+        assert sess.get("user") is None
+
+
+@pytest.mark.api
+@pytest.mark.validation
+def test_api_history_correct_filter(client):
+    buf_yes = make_png_bytes()
+    resp_yes = client.post(
+        "/api/predict",
+        data={"model_name": "vgglite", "expected_label": "Bitter_Gourd", "image": (buf_yes, "yes.png")},
+        content_type="multipart/form-data",
+    )
+    assert resp_yes.status_code == 200
+
+    buf_no = make_png_bytes()
+    resp_no = client.post(
+        "/api/predict",
+        data={"model_name": "vgglite", "expected_label": "Bean", "image": (buf_no, "no.png")},
+        content_type="multipart/form-data",
+    )
+    assert resp_no.status_code == 200
+
+    resp_correct = client.get("/api/history?correct=1")
+    assert resp_correct.status_code == 200
+    payload_correct = resp_correct.get_json()
+    assert payload_correct
+    assert all(row["correct"] == 1 for row in payload_correct)
+
+    resp_incorrect = client.get("/api/history?correct=0")
+    assert resp_incorrect.status_code == 200
+    payload_incorrect = resp_incorrect.get_json()
+    assert payload_incorrect
+    assert all(row["correct"] == 0 for row in payload_incorrect)
