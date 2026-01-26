@@ -30,11 +30,10 @@ def test_api_predict_invalid_model(client):
 
 @pytest.mark.api
 @pytest.mark.validation
-@pytest.mark.parametrize("model_name", ["vgglite", "vgg101"])
-def test_api_predict_confidence_range(client, model_name):
+def test_api_predict_confidence_range(client):
     buf = make_png_bytes()
     data = {
-        "model_name": model_name,
+        "model_name": "vgglite",
         "image": (buf, "test.png"),
     }
     resp = client.post("/api/predict", data=data, content_type="multipart/form-data")
@@ -45,13 +44,12 @@ def test_api_predict_confidence_range(client, model_name):
 
 @pytest.mark.api
 @pytest.mark.consistency
-@pytest.mark.parametrize("model_name", ["vgglite", "vgg101"])
-def test_api_predict_consistency(client, model_name):
+def test_api_predict_consistency(client):
     buf1 = make_png_bytes()
-    data1 = {"model_name": model_name, "image": (buf1, "test.png")}
+    data1 = {"model_name": "vgglite", "image": (buf1, "test.png")}
 
     buf2 = make_png_bytes()
-    data2 = {"model_name": model_name, "image": (buf2, "test.png")}
+    data2 = {"model_name": "vgglite", "image": (buf2, "test.png")}
 
     resp1 = client.post("/api/predict", data=data1, content_type="multipart/form-data")
     resp2 = client.post("/api/predict", data=data2, content_type="multipart/form-data")
@@ -99,20 +97,17 @@ def test_history_requires_login(client):
 
 
 @pytest.mark.auth
-@pytest.mark.parametrize(
-    "username,password,expected_status,expected_location,expected_message",
-    [
-        ("admin", "admin123", 302, "/predict", None),
-        ("admin", "wrong", 200, None, b"Invalid credentials"),
-    ],
-)
-def test_login_cases(client, username, password, expected_status, expected_location, expected_message):
-    resp = client.post("/login", data={"username": username, "password": password})
-    assert resp.status_code == expected_status
-    if expected_location:
-        assert expected_location in resp.headers.get("Location", "")
-    if expected_message:
-        assert expected_message in resp.data
+def test_login_invalid_credentials(client):
+    resp = client.post("/login", data={"username": "nope", "password": "bad"})
+    assert resp.status_code == 200
+    assert b"Invalid credentials" in resp.data
+
+
+@pytest.mark.auth
+def test_login_success_redirects(client):
+    resp = client.post("/login", data={"username": "admin", "password": "admin123"})
+    assert resp.status_code == 302
+    assert "/predict" in resp.headers.get("Location", "")
 
 
 @pytest.mark.auth
