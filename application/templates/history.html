@@ -82,43 +82,43 @@
                     {% set expected_dir = 'asc' if sort_by == 'expected_label' and direction == 'desc' else 'desc' %}
                     {% set correct_dir = 'asc' if sort_by == 'correct' and direction == 'desc' else 'desc' %}
                     <th>
-                        <a class="sort-link {{ 'active' if sort_by == 'created_at' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='created_at', direction=when_dir) }}">
+                        <a class="sort-link {{ 'active' if sort_by == 'created_at' else '' }}" data-sort="created_at" data-direction="{{ when_dir }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='created_at', direction=when_dir) }}">
                             Time (UTC)
                             {{ sort_icon('created_at', sort_by, direction) }}
                         </a>
                     </th>
                     <th>
-                        <a class="sort-link {{ 'active' if sort_by == 'image_name' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='image_name', direction=image_dir) }}">
+                        <a class="sort-link {{ 'active' if sort_by == 'image_name' else '' }}" data-sort="image_name" data-direction="{{ image_dir }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='image_name', direction=image_dir) }}">
                             Image
                             {{ sort_icon('image_name', sort_by, direction) }}
                         </a>
                     </th>
                     <th>
-                        <a class="sort-link {{ 'active' if sort_by == 'model_name' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='model_name', direction=model_dir) }}">
+                        <a class="sort-link {{ 'active' if sort_by == 'model_name' else '' }}" data-sort="model_name" data-direction="{{ model_dir }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='model_name', direction=model_dir) }}">
                             Model
                             {{ sort_icon('model_name', sort_by, direction) }}
                         </a>
                     </th>
                     <th>
-                        <a class="sort-link {{ 'active' if sort_by == 'predicted_label' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='predicted_label', direction=pred_dir) }}">
+                        <a class="sort-link {{ 'active' if sort_by == 'predicted_label' else '' }}" data-sort="predicted_label" data-direction="{{ pred_dir }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='predicted_label', direction=pred_dir) }}">
                             Predicted
                             {{ sort_icon('predicted_label', sort_by, direction) }}
                         </a>
                     </th>
                     <th>
-                        <a class="sort-link {{ 'active' if sort_by == 'confidence' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='confidence', direction=conf_dir) }}">
+                        <a class="sort-link {{ 'active' if sort_by == 'confidence' else '' }}" data-sort="confidence" data-direction="{{ conf_dir }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='confidence', direction=conf_dir) }}">
                             Confidence
                             {{ sort_icon('confidence', sort_by, direction) }}
                         </a>
                     </th>
                     <th>
-                        <a class="sort-link {{ 'active' if sort_by == 'expected_label' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='expected_label', direction=expected_dir) }}">
+                        <a class="sort-link {{ 'active' if sort_by == 'expected_label' else '' }}" data-sort="expected_label" data-direction="{{ expected_dir }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='expected_label', direction=expected_dir) }}">
                             Expected
                             {{ sort_icon('expected_label', sort_by, direction) }}
                         </a>
                     </th>
                     <th>
-                        <a class="sort-link {{ 'active' if sort_by == 'correct' else '' }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='correct', direction=correct_dir) }}">
+                        <a class="sort-link {{ 'active' if sort_by == 'correct' else '' }}" data-sort="correct" data-direction="{{ correct_dir }}" href="{{ url_for('history', q=q, model=model_filter, correct=correct_filter, sort='correct', direction=correct_dir) }}">
                             Correct
                             {{ sort_icon('correct', sort_by, direction) }}
                         </a>
@@ -151,6 +151,7 @@
 <script>
 (() => {
     const rows = {{ rows|tojson }};
+    const tableBody = document.querySelector(".table-wrap tbody");
     const modelCounts = {};
     const correctCounts = { Yes: 0, No: 0, Unknown: 0 };
 
@@ -243,6 +244,76 @@
             URL.revokeObjectURL(url);
         });
     }
+
+    function formatCorrect(value) {
+        if (value === 1) return "Yes";
+        if (value === 0) return "No";
+        return "-";
+    }
+
+    function renderTable(sortedRows) {
+        if (!tableBody) return;
+        tableBody.innerHTML = "";
+        sortedRows.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${row.created_at}</td>
+                <td>${row.image_name}</td>
+                <td>${row.model_name}</td>
+                <td>${row.predicted_label}</td>
+                <td>${Number(row.confidence).toFixed(4)}</td>
+                <td>${row.expected_label || "-"}</td>
+                <td>${formatCorrect(row.correct)}</td>
+            `;
+            tableBody.appendChild(tr);
+        });
+    }
+
+    function sortRows(sortKey, direction) {
+        const sorted = [...rows].sort((a, b) => {
+            const aVal = a[sortKey] ?? "";
+            const bVal = b[sortKey] ?? "";
+            if (typeof aVal === "number" && typeof bVal === "number") {
+                return direction === "asc" ? aVal - bVal : bVal - aVal;
+            }
+            const aStr = String(aVal).toLowerCase();
+            const bStr = String(bVal).toLowerCase();
+            if (aStr < bStr) return direction === "asc" ? -1 : 1;
+            if (aStr > bStr) return direction === "asc" ? 1 : -1;
+            return 0;
+        });
+        renderTable(sorted);
+        updateSortIndicators(sortKey, direction);
+    }
+
+    function updateSortIndicators(sortKey, direction) {
+        document.querySelectorAll(".sort-link").forEach((link) => {
+            const icon = link.querySelector(".sort-icon");
+            if (!icon) return;
+            if (link.dataset.sort === sortKey) {
+                link.classList.add("active");
+                icon.classList.add("active");
+                icon.classList.remove("asc", "desc");
+                icon.classList.add(direction);
+                icon.textContent = direction === "asc" ? "^" : "v";
+            } else {
+                link.classList.remove("active");
+                icon.classList.remove("active", "asc", "desc");
+                icon.textContent = "<>";
+            }
+        });
+    }
+
+    document.querySelectorAll(".sort-link").forEach((link) => {
+        link.addEventListener("click", (event) => {
+            event.preventDefault();
+            const sortKey = link.dataset.sort;
+            const currentDir = link.dataset.direction || "desc";
+            const nextDir = currentDir === "asc" ? "desc" : "asc";
+            link.dataset.direction = nextDir;
+            sortRows(sortKey, nextDir);
+        });
+    });
 })();
 </script>
 {% endblock %}

@@ -53,6 +53,8 @@ Dockerfile
 Tests:
 ```powershell
 pytest -q
+pytest -m api
+pytest -vv -m api
 ```
 
 ## Export SavedModel (required for TF Serving)
