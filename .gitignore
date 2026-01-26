@@ -1,3 +1,8 @@
 notebooks/Dataset for CA1 part A - AY2526S1/
 data/
 notebooks/models/
+.venv/
+__pycache__/
+tests/__pycache__/
+*.pyc
+.pytest_cache/

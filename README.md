@@ -14,6 +14,17 @@ python -m application
 ```
 Then open `http://localhost:5000` (landing page) and login (default `admin / admin123`).
 
+Virtual environment (optional, PowerShell):
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+Deactivate:
+```powershell
+deactivate
+```
+
 Environment variables:
 - `TF_BASE_URL` (model server base URL)
 - `APP_USER`, `APP_PASS` (login)
