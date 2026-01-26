@@ -123,6 +123,7 @@
                             {{ sort_icon('correct', sort_by, direction) }}
                         </a>
                     </th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -135,6 +136,11 @@
                     <td>{{ "%.4f"|format(row.confidence) }}</td>
                     <td>{{ row.expected_label or "-" }}</td>
                     <td>{{ "Yes" if row.correct == 1 else ("No" if row.correct == 0 else "-") }}</td>
+                    <td class="actions-cell">
+                        <form method="post" action="{{ url_for('delete_history', row_id=row.id) }}">
+                            <button type="submit" class="btn danger compact">Delete</button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

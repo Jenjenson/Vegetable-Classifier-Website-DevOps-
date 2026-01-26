@@ -47,7 +47,12 @@ application/
   templates/
   static/
 tests/
+Wireframes/
+notebooks/
 Dockerfile
+Dockerfile.serving
+models.config
+pytest.ini
 ```
 
 Tests:
