@@ -298,6 +298,35 @@ th, td {
 }
 th { color: var(--muted); font-weight: 700; }
 tbody tr:hover { background: rgba(255,255,255,0.02); }
+.panel-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+.chart-card {
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(13, 18, 33, 0.6);
+    display: flex;
+    flex-direction: column;
+}
+.chart-card h3 { margin: 6px 0 12px; }
+.chart-canvas {
+    flex: 1;
+    min-height: 240px;
+    position: relative;
+}
+.chart-canvas canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
 .sort-link {
     display: inline-flex;
     align-items: center;
