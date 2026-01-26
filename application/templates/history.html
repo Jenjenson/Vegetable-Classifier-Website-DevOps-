@@ -20,7 +20,10 @@
             <h2>Search, filter, and review runs</h2>
             <p class="lede">Every prediction is stored with model, confidence, and optional expected label.</p>
         </div>
-        <a class="btn primary" href="{{ url_for('predict') }}">New prediction</a>
+        <div class="panel-actions">
+            <button class="btn ghost" type="button" id="export-csv">Export CSV</button>
+            <a class="btn primary" href="{{ url_for('predict') }}">New prediction</a>
+        </div>
     </div>
 
     <form id="history-form" class="form-grid" method="get">
@@ -49,6 +52,23 @@
             <button type="submit" class="btn primary">Apply Filters</button>
         </div>
     </form>
+
+    <div class="chart-grid">
+        <div class="chart-card">
+            <p class="mini muted">Model usage</p>
+            <h3>Predictions by model</h3>
+            <div class="chart-canvas">
+                <canvas id="model-chart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <p class="mini muted">Accuracy check</p>
+            <h3>Expected vs predicted</h3>
+            <div class="chart-canvas">
+                <canvas id="correct-chart"></canvas>
+            </div>
+        </div>
+    </div>
 
     <div class="table-wrap">
         <table>
@@ -127,4 +147,102 @@
         {% endif %}
     </div>
 </section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(() => {
+    const rows = {{ rows|tojson }};
+    const modelCounts = {};
+    const correctCounts = { Yes: 0, No: 0, Unknown: 0 };
+
+    rows.forEach((row) => {
+        const model = row.model_name || "unknown";
+        modelCounts[model] = (modelCounts[model] || 0) + 1;
+
+        if (row.correct === 1) correctCounts.Yes += 1;
+        else if (row.correct === 0) correctCounts.No += 1;
+        else correctCounts.Unknown += 1;
+    });
+
+    const modelLabels = Object.keys(modelCounts);
+    const modelData = modelLabels.map((label) => modelCounts[label]);
+    const correctLabels = Object.keys(correctCounts);
+    const correctData = correctLabels.map((label) => correctCounts[label]);
+
+    const modelCtx = document.getElementById("model-chart");
+    if (modelCtx) {
+        new Chart(modelCtx, {
+            type: "bar",
+            data: {
+                labels: modelLabels.length ? modelLabels : ["No data"],
+                datasets: [{
+                    label: "Predictions",
+                    data: modelLabels.length ? modelData : [0],
+                    backgroundColor: "rgba(124, 242, 212, 0.7)",
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: "#9fb0d9" } },
+                    y: { ticks: { color: "#9fb0d9" }, grid: { color: "rgba(255,255,255,0.06)" } }
+                }
+            }
+        });
+    }
+
+    const correctCtx = document.getElementById("correct-chart");
+    if (correctCtx) {
+        new Chart(correctCtx, {
+            type: "doughnut",
+            data: {
+                labels: correctLabels,
+                datasets: [{
+                    data: correctData,
+                    backgroundColor: ["#7cf2d4", "#ff7b8b", "#63739b"]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: "#9fb0d9" } } }
+            }
+        });
+    }
+
+    const exportBtn = document.getElementById("export-csv");
+    if (exportBtn) {
+        exportBtn.addEventListener("click", () => {
+            if (!rows.length) return;
+            const headers = [
+                "created_at",
+                "image_name",
+                "model_name",
+                "predicted_label",
+                "confidence",
+                "expected_label",
+                "correct"
+            ];
+            const lines = [headers.join(",")];
+            rows.forEach((row) => {
+                const values = headers.map((key) => {
+                    const raw = row[key] ?? "";
+                    const safe = String(raw).replace(/"/g, '""');
+                    return `"${safe}"`;
+                });
+                lines.push(values.join(","));
+            });
+            const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "prediction-history.csv";
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+    }
+})();
+</script>
 {% endblock %}
